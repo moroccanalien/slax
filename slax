@@ -1,0 +1,217 @@
+#!/usr/bin/env python3
+import argparse
+import glob
+import os
+import re
+import socket
+import sqlite3
+import subprocess
+import sys
+import threading
+import time
+from http.server import ThreadingHTTPServer
+
+import gi
+gi.require_version("Gtk", "3.0")
+try:
+    gi.require_version("WebKit2", "4.1")
+except ValueError:
+    gi.require_version("WebKit2", "4.0")
+
+from gi.repository import GLib, Gtk, WebKit2
+
+APP_NAME = "Slax"
+SOURCE_PATH = os.path.realpath(__file__)
+APP_DIR = os.path.dirname(SOURCE_PATH)
+DATA_ROOT = os.path.join(
+    os.environ.get("XDG_DATA_HOME", os.path.expanduser("~/.local/share")),
+    "slax",
+)
+WS_DIR = os.path.join(DATA_ROOT, "workspaces")
+
+sys.path.insert(0, APP_DIR)
+import server as backend  # noqa: E402
+
+
+def slugify(value: str) -> str:
+    s = re.sub(r"[^a-z0-9]+", "-", (value or "").strip().lower()).strip("-")
+    return s or "default"
+
+
+def find_free_port() -> int:
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+def ensure_default_workspace() -> None:
+    os.makedirs(WS_DIR, exist_ok=True)
+    default_db = os.path.join(WS_DIR, "default.db")
+    if not os.path.exists(default_db):
+        backend.init_database(default_db, "Default Workspace", "Primary Slax SQLite workspace")
+
+
+class SlaxWindow(Gtk.Window):
+    def __init__(self, url: str):
+        super().__init__(title=APP_NAME)
+        self.set_default_size(1240, 820)
+        self.set_position(Gtk.WindowPosition.CENTER)
+
+        icon_path = os.path.expanduser("~/.local/share/icons/hicolor/scalable/apps/slax.svg")
+        if os.path.exists(icon_path):
+            try:
+                self.set_icon_from_file(icon_path)
+            except GLib.Error:
+                pass
+
+        self.webview = WebKit2.WebView()
+        settings = self.webview.get_settings()
+        settings.set_enable_developer_extras(True)
+        settings.set_javascript_can_access_clipboard(True)
+
+        # Handle JSON export downloads natively via GTK FileChooser
+        self.webview.get_context().connect("download-started", self.on_download_started)
+
+        self.add(self.webview)
+        self.webview.load_uri(url)
+
+    def on_download_started(self, _context, download):
+        download.connect("decide-destination", self.on_decide_destination)
+
+    def on_decide_destination(self, download, suggested_filename):
+        dialog = Gtk.FileChooserDialog(
+            title="Save Exported File",
+            parent=self,
+            action=Gtk.FileChooserAction.SAVE,
+        )
+        dialog.add_buttons(
+            Gtk.STOCK_CANCEL,
+            Gtk.ResponseType.CANCEL,
+            Gtk.STOCK_SAVE,
+            Gtk.ResponseType.ACCEPT,
+        )
+        dialog.set_do_overwrite_confirmation(True)
+        dialog.set_current_folder(os.path.expanduser("~"))
+        dialog.set_current_name(suggested_filename or "slax-export.json")
+
+        response = dialog.run()
+        dest_uri = dialog.get_uri() if response == Gtk.ResponseType.ACCEPT else None
+        dialog.destroy()
+
+        if dest_uri:
+            download.set_destination(dest_uri)
+            return True
+        download.cancel()
+        return True
+
+
+def launch_gui(workspace_slug: str) -> None:
+    ensure_default_workspace()
+    port = find_free_port()
+    httpd = ThreadingHTTPServer(("127.0.0.1", port), backend.make_handler(APP_DIR, WS_DIR))
+
+    srv_thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+    srv_thread.start()
+
+    target_url = f"http://127.0.0.1:{port}/?ws={slugify(workspace_slug)}#chain"
+    win = SlaxWindow(target_url)
+    win.connect("destroy", Gtk.main_quit)
+    win.show_all()
+
+    try:
+        Gtk.main()
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+
+
+def cli_list() -> None:
+    ensure_default_workspace()
+    for db in sorted(glob.glob(os.path.join(WS_DIR, "*.db"))):
+        slug = os.path.splitext(os.path.basename(db))[0]
+        conn = sqlite3.connect(db)
+        cur = conn.cursor()
+        row = cur.execute("SELECT name FROM workspace_meta WHERE id=1").fetchone()
+        name = row[0] if row else slug
+        nodes = cur.execute("SELECT COUNT(*) FROM chain_nodes").fetchone()[0]
+        notes = cur.execute("SELECT COUNT(*) FROM notes").fetchone()[0]
+        sched = cur.execute("SELECT COUNT(*) FROM schedule_entries").fetchone()[0]
+        conn.close()
+        print(f"{slug:22} | {name:26} | nodes:{nodes:3} notes:{notes:3} sched:{sched:3}")
+
+
+def cli_create(name: str, desc: str) -> None:
+    ensure_default_workspace()
+    slug = slugify(name)
+    db = os.path.join(WS_DIR, f"{slug}.db")
+    if os.path.exists(db):
+        print(f"Workspace '{slug}' already exists.", file=sys.stderr)
+        sys.exit(1)
+    backend.init_database(db, name, desc)
+    print(f"Created Slax workspace '{slug}' -> {db}")
+
+
+def cli_backup(slug: str) -> None:
+    ensure_default_workspace()
+    s = slugify(slug)
+    db = os.path.join(WS_DIR, f"{s}.db")
+    if not os.path.exists(db):
+        print(f"Workspace '{s}' not found.", file=sys.stderr)
+        sys.exit(1)
+    bdir = os.path.join(DATA_ROOT, "backups")
+    os.makedirs(bdir, exist_ok=True)
+    dest = os.path.join(bdir, f"{s}-{time.strftime('%Y%m%d-%H%M%S')}.db")
+    src = sqlite3.connect(db)
+    dst = sqlite3.connect(dest)
+    src.backup(dst)
+    dst.close()
+    src.close()
+    print(f"Backed up '{s}' -> {dest}")
+
+
+def cli_shell(slug: str) -> None:
+    ensure_default_workspace()
+    s = slugify(slug)
+    db = os.path.join(WS_DIR, f"{s}.db")
+    if not os.path.exists(db):
+        print(f"Workspace '{s}' not found.", file=sys.stderr)
+        sys.exit(1)
+    os.execvp("sqlite3", ["sqlite3", "-header", "-column", db])
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(prog="slax", description="Slax Local SQLite Desktop App")
+    sub = parser.add_subparsers(dest="cmd")
+
+    p_open = sub.add_parser("open", help="Open Slax native desktop window")
+    p_open.add_argument("workspace", nargs="?", default="default")
+
+    sub.add_parser("list", help="List all Slax SQLite workspaces")
+
+    p_create = sub.add_parser("create", help="Create a new Slax workspace")
+    p_create.add_argument("name")
+    p_create.add_argument("description", nargs="?", default="Custom Slax workspace")
+
+    p_backup = sub.add_parser("backup", help="Backup a workspace SQLite database")
+    p_backup.add_argument("workspace", nargs="?", default="default")
+
+    p_shell = sub.add_parser("shell", help="Open sqlite3 CLI on a workspace")
+    p_shell.add_argument("workspace", nargs="?", default="default")
+
+    args = parser.parse_args()
+
+    if args.cmd in (None, "open"):
+        ws = getattr(args, "workspace", "default")
+        launch_gui(ws)
+    elif args.cmd == "list":
+        cli_list()
+    elif args.cmd == "create":
+        cli_create(args.name, args.description)
+    elif args.cmd == "backup":
+        cli_backup(args.workspace)
+    elif args.cmd == "shell":
+        cli_shell(args.workspace)
+
+
+if __name__ == "__main__":
+    main()

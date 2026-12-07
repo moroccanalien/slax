@@ -1,0 +1,3021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Slax — Data Chain, Notes &amp; Schedule</title>
+  <style>
+    /* Reset default spacing */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background-color: #000000;
+      color: #9ac61e;
+      min-height: 100vh;
+    }
+
+    /* Top Header Navigation Bar */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      background-color: #000000;
+      border-bottom: 1px solid #9ac61e;
+      padding: 15px 30px;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .logo {
+      color: #9ac61e;
+      font-size: 24px;
+      font-weight: bold;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .nav-menu {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      list-style: none;
+    }
+
+    .nav-tab {
+      display: inline-block;
+      padding: 9px 15px;
+      font-size: 14px;
+      font-weight: bold;
+      color: #9ac61e;
+      background-color: #000000;
+      border: 1px solid #9ac61e;
+      border-radius: 4px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .nav-tab:hover,
+    .nav-tab.active {
+      background-color: #9ac61e;
+      color: #000000;
+    }
+
+    .ws-switcher {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ws-switcher-label {
+      font-size: 12px;
+      font-weight: bold;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .ws-switcher select {
+      width: auto;
+      min-width: 175px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .nav-actions-group {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: bold;
+      background-color: #9ac61e;
+      color: #000000;
+      border: 1px solid #9ac61e;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background-color: #000000;
+      color: #9ac61e;
+    }
+
+    .btn-outline {
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: bold;
+      background-color: #000000;
+      color: #9ac61e;
+      border: 1px solid #9ac61e;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .btn-outline:hover,
+    .btn-outline.active {
+      background-color: #9ac61e;
+      color: #000000;
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: bold;
+      background-color: #000000;
+      color: #9ac61e;
+      border: 1px solid #9ac61e;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .btn-sm:hover {
+      background-color: #9ac61e;
+      color: #000000;
+    }
+
+    .container {
+      margin: 28px auto;
+      max-width: 1100px;
+      padding: 0 20px 45px 20px;
+    }
+
+    .status-line {
+      font-size: 13px;
+      margin-bottom: 18px;
+      padding: 10px 14px;
+      border: 1px solid #9ac61e;
+      border-radius: 4px;
+      background-color: #000000;
+      color: #9ac61e;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 13px;
+      font-weight: bold;
+      color: #9ac61e;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    input[type="time"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 14px;
+      background-color: #000000;
+      color: #9ac61e;
+      border: 1px solid #9ac61e;
+      border-radius: 4px;
+      outline: none;
+    }
+
+    input[type="date"],
+    input[type="time"],
+    .mono {
+      font-family: "Courier New", Courier, monospace;
+    }
+
+    input[type="date"]::-webkit-calendar-picker-indicator,
+    input[type="time"]::-webkit-calendar-picker-indicator {
+      filter: invert(75%) sepia(60%) saturate(500%) hue-rotate(30deg);
+      cursor: pointer;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: rgba(154, 198, 30, 0.55);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* =========================================================
+       Slax MANAGER STYLES
+       ========================================================= */
+    .ws-create-panel {
+      border: 1px solid #9ac61e;
+      border-radius: 4px;
+      background-color: #000000;
+      padding: 18px;
+      margin-bottom: 24px;
+    }
+
+    .ws-panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #9ac61e;
+    }
+
+    .ws-panel-header h2 {
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .ws-create-form {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    .ws-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    .ws-card {
+      border: 1px solid #9ac61e;
+      border-radius: 4px;
+      background-color: #000000;
+      color: #9ac61e;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .ws-card.is-active {
+      border-width: 2px;
+    }
+
+    .ws-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #9ac61e;
+    }
+
+    .ws-card-title {
+      font-size: 17px;
+      font-weight: bold;
+    }
+
+    .ws-badge {
+      font-size: 11px;
+      font-weight: bold;
+      padding: 3px 8px;
+      border: 1px solid #9ac61e;
+      border-radius: 4px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .ws-badge.active {
+      background-color: #9ac61e;
+      color: #000000;
+    }
+
+    .ws-card-desc {
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .ws-card-meta {
+      font-size: 12px;
+      font-family: "Courier New", Courier, monospace;
+      opacity: 0.85;
+    }
+
+    .ws-card-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 10px;
+      border-top: 1px solid #9ac61e;
+    }
+
+    /* =========================================================
+       MODULE 1: DATA CHAIN STYLES
+       ========================================================= */
+    .chain-add-bar {
+      border: 1px solid #9ac61e;
+      background-color: #000000;
+      padding: 16px;
+      border-radius: 4px;
+      margin-bottom: 18px;
+    }
+
+    .chain-add-form {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr 1fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    .chain-workspace {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    .chain-workspace.with-inspector {
+      grid-template-columns: 1fr 310px;
+    }
+
+    .chain-canvas-box {
+      width: 100%;
+      height: 520px;
+      border: 1px solid #9ac61e;
+      border-radius: 4px;
+      background-color: #000000;
+      overflow: hidden;
+    }
+
+    .chain-canvas-box canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .chain-canvas-box canvas:active {
+      cursor: grabbing;
+    }
+
+    .chain-inspector {
+      border: 1px solid #9ac61e;
+      border-radius: 4px;
+      background-color: #000000;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .chain-inspector-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #9ac61e;
+    }
+
+    .chain-inspector-header h2 {
+      font-size: 16px;
+      font-weight: bold;
+    }
+
+    .chain-inspector textarea {
+      resize: vertical;
+      min-height: 85px;
+    }
+
+    .chain-link-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 140px;
+      overflow-y: auto;
+    }
+
+    .chain-link-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border: 1px solid #9ac61e;
+      border-radius: 4px;
+      font-size: 13px;
+    }
+
+    .chain-link-row span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .chain-link-row span:hover {
+      text-decoration: underline;
+    }
+
+    .chain-inspector-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid #9ac61e;
+    }
+
+    .chain-inspector-actions button {
+      flex: 1;
+    }
+
+    /* =========================================================
+       MODULE 2: NOTES STYLES
+       ========================================================= */
+    .notes-search-box {
+      display: flex;
+      max-width: 520px;
+      margin: 0 auto 22px auto;
+    }
+
+    .notes-search-box input {
+      flex: 1;
+      padding: 12px 15px;
+      font-size: 15px;
+      border-right: none;
+      border-radius: 4px 0 0 4px;
+    }
+
+    .notes-search-box button {
+      padding: 12px 18px;
+      font-size: 14px;
+      font-weight: bold;
+      background-color: #9ac61e;
+      color: #000000;
+      border: 1px solid #9ac61e;
+      border-radius: 0 4px 4px 0;
+      cursor: pointer;
+    }
+
+    .notes-search-box button:hover {
+      background-color: #000000;
+      color: #9ac61e;
+    }
+
+    .notes-editor-box {
+      border: 1px solid #9ac61e;
+      border-radius: 4px;
+      background-color: #000000;
+      padding: 18px;
+      margin-bottom: 26px;
+    }
+
+    .notes-editor-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #9ac61e;
+    }
+
+    .notes-editor-header h2 {
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .notes-editor-box .form-group {
+      margin-bottom: 14px;
+    }
+
+    .notes-editor-box textarea {
+      min-height: 120px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .notes-editor-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .notes-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    .note-card {
+      border: 1px solid #9ac61e;
+      border-radius: 4px;
+      background-color: #000000;
+      color: #9ac61e;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .note-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #9ac61e;
+    }
+
+    .note-title {
+      font-size: 17px;
+      font-weight: bold;
+      word-break: break-word;
+    }
+
+    .note-meta {
+      font-size: 12px;
+      white-space: nowrap;
+      opacity: 0.85;
+    }
+
+    .note-body {
+      font-size: 14px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .note-actions {
+      display: flex;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #9ac61e;
+    }
+
+    .notes-empty-state {
+      grid-column: 1 / -1;
+      border: 1px solid #9ac61e;
+      border-radius: 4px;
+      padding: 24px;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    /* =========================================================
+       MODULE 3: SCHEDULE & TIMELINE STYLES
+       ========================================================= */
+    .sched-entry-panel {
+      border: 1px solid #9ac61e;
+      border-radius: 4px;
+      background-color: #000000;
+      padding: 18px;
+      margin-bottom: 24px;
+    }
+
+    .sched-panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #9ac61e;
+    }
+
+    .sched-panel-header h2 {
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .sched-form-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .sched-form-grid .span-4 {
+      grid-column: span 4;
+    }
+
+    .sched-entry-panel textarea {
+      min-height: 75px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    .sched-panel-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .sched-controls-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .sched-search-box {
+      display: flex;
+      flex: 1;
+      min-width: 260px;
+      max-width: 440px;
+    }
+
+    .sched-search-box input {
+      flex: 1;
+      padding: 11px 14px;
+      border-right: none;
+      border-radius: 4px 0 0 4px;
+    }
+
+    .sched-search-box button {
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: bold;
+      background-color: #9ac61e;
+      color: #000000;
+      border: 1px solid #9ac61e;
+      border-radius: 0 4px 4px 0;
+      cursor: pointer;
+    }
+
+    .sched-search-box button:hover {
+      background-color: #000000;
+      color: #9ac61e;
+    }
+
+    .sched-filter-view-group {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .sched-filter-view-group select {
+      width: auto;
+      min-width: 155px;
+      padding: 11px 14px;
+      cursor: pointer;
+    }
+
+    .sched-view-tabs {
+      display: flex;
+    }
+
+    .sched-view-tabs button {
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: bold;
+      background-color: #000000;
+      color: #9ac61e;
+      border: 1px solid #9ac61e;
+      cursor: pointer;
+    }
+
+    .sched-view-tabs button:first-child {
+      border-radius: 4px 0 0 4px;
+      border-right: none;
+    }
+
+    .sched-view-tabs button:last-child {
+      border-radius: 0 4px 4px 0;
+    }
+
+    .sched-view-tabs button.active,
+    .sched-view-tabs button:hover {
+      background-color: #9ac61e;
+      color: #000000;
+    }
+
+    .timeline-container {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .date-group {
+      border: 1px solid #9ac61e;
+      border-radius: 4px;
+      padding: 18px;
+      background-color: #000000;
+    }
+
+    .date-group-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid #9ac61e;
+    }
+
+    .date-group-title {
+      font-size: 17px;
+      font-weight: bold;
+      font-family: "Courier New", Courier, monospace;
+    }
+
+    .date-group-count {
+      font-size: 13px;
+      border: 1px solid #9ac61e;
+      padding: 4px 10px;
+      border-radius: 4px;
+    }
+
+    .timeline-spine {
+      position: relative;
+      padding-left: 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .timeline-spine::before {
+      content: "";
+      position: absolute;
+      left: 8px;
+      top: 6px;
+      bottom: 6px;
+      width: 1px;
+      background-color: #9ac61e;
+    }
+
+    .timeline-item {
+      position: relative;
+      border: 1px solid #9ac61e;
+      border-radius: 4px;
+      padding: 14px 16px;
+      background-color: #000000;
+    }
+
+    .timeline-marker {
+      position: absolute;
+      left: -27px;
+      top: 16px;
+      width: 11px;
+      height: 11px;
+      border: 1px solid #9ac61e;
+      background-color: #000000;
+    }
+
+    .timeline-item.status-in-progress .timeline-marker {
+      background-color: #000000;
+      outline: 2px solid #9ac61e;
+      outline-offset: 2px;
+    }
+
+    .timeline-item.status-done .timeline-marker {
+      background-color: #9ac61e;
+    }
+
+    .timeline-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .timeline-meta-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .time-badge {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 13px;
+      font-weight: bold;
+      padding: 4px 8px;
+      border: 1px solid #9ac61e;
+      border-radius: 4px;
+      background-color: #000000;
+      color: #9ac61e;
+    }
+
+    .tag-badge {
+      font-size: 12px;
+      font-weight: bold;
+      padding: 4px 8px;
+      border: 1px solid #9ac61e;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    .item-title {
+      font-size: 16px;
+      font-weight: bold;
+      color: #9ac61e;
+    }
+
+    .timeline-item.status-done .item-title,
+    tr.status-done .table-title {
+      text-decoration: line-through;
+      opacity: 0.75;
+    }
+
+    .item-desc {
+      font-size: 14px;
+      line-height: 1.5;
+      margin-bottom: 12px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .item-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #9ac61e;
+    }
+
+    .status-toggle-btn {
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: bold;
+      border: 1px solid #9ac61e;
+      border-radius: 4px;
+      cursor: pointer;
+      background-color: #000000;
+      color: #9ac61e;
+    }
+
+    .status-toggle-btn.is-done {
+      background-color: #9ac61e;
+      color: #000000;
+    }
+
+    .status-toggle-btn:hover {
+      background-color: #9ac61e;
+      color: #000000;
+    }
+
+    .status-toggle-btn.is-done:hover {
+      background-color: #000000;
+      color: #9ac61e;
+    }
+
+    .edit-delete-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .sched-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .sched-table-wrap table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1px solid #9ac61e;
+    }
+
+    .sched-table-wrap th,
+    .sched-table-wrap td {
+      padding: 13px 15px;
+      text-align: left;
+      border-bottom: 1px solid #9ac61e;
+      vertical-align: top;
+    }
+
+    .sched-table-wrap th {
+      background-color: #9ac61e;
+      color: #000000;
+      font-weight: bold;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .sched-table-wrap tbody tr {
+      background-color: #000000;
+      color: #9ac61e;
+    }
+
+    .sched-table-wrap tbody tr:hover {
+      background-color: #9ac61e;
+      color: #000000;
+    }
+
+    .sched-table-wrap tbody tr:hover .btn-sm,
+    .sched-table-wrap tbody tr:hover .status-toggle-btn {
+      background-color: #000000;
+      color: #9ac61e;
+      border-color: #000000;
+    }
+
+    .sched-table-wrap tbody tr:hover .btn-sm:hover,
+    .sched-table-wrap tbody tr:hover .status-toggle-btn:hover {
+      background-color: #9ac61e;
+      color: #000000;
+      border-color: #000000;
+    }
+
+    .table-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .sched-empty-state {
+      border: 1px solid #9ac61e;
+      border-radius: 4px;
+      padding: 26px;
+      text-align: center;
+      font-size: 14px;
+      background-color: #000000;
+    }
+
+    @media (max-width: 860px) {
+      .ws-create-form,
+      .chain-add-form {
+        grid-template-columns: 1fr;
+      }
+
+      .ws-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .chain-workspace.with-inspector {
+        grid-template-columns: 1fr;
+      }
+
+      .chain-canvas-box {
+        height: 420px;
+      }
+
+      .sched-form-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .sched-form-grid .span-4 {
+        grid-column: span 2;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .navbar {
+        padding: 15px 20px;
+      }
+
+      .notes-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .note-top {
+        flex-direction: column;
+        gap: 4px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .sched-form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .sched-form-grid .span-4 {
+        grid-column: span 1;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="nav-left">
+      <a href="#chain" class="logo" id="brandLogo">
+        <svg version="1.2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080" width="40" height="40">
+          <defs>
+            <image width="950" height="950" id="img1" href="data:image/svg+xml;base64,PCFET0NUWVBFIHN2ZyBQVUJMSUMgIi0vL1czQy8vRFREIFNWRyAxLjEvL0VOIiAiaHR0cDovL3d3dy53My5vcmcvR3JhcGhpY3MvU1ZHLzEuMS9EVEQvc3ZnMTEuZHRkIj4KPCEtLSBVcGxvYWRlZCB0bzogU1ZHIFJlcG8sIHd3dy5zdmdyZXBvLmNvbSwgVHJhbnNmb3JtZWQgYnk6IFNWRyBSZXBvIE1peGVyIFRvb2xzIC0tPgo8c3ZnIHZlcnNpb249IjEuMSIgaWQ9Il94MzJfIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB3aWR0aD0iMjAwcHgiIGhlaWdodD0iMjAwcHgiIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB4bWw6c3BhY2U9InByZXNlcnZlIiBzdHlsZT0id2lkdGg6IDIwMHB4OyBoZWlnaHQ6IDIwMHB4OyBjb2xvcjogcmdiKDE1NCwgMTk4LCAzMCk7IiBmaWxsPSIjOWFjNjFlIiBzdHJva2U9IiM5YWM2MWUiPgoNPGcgaWQ9IlNWR1JlcG9fYmdDYXJyaWVyIiBzdHJva2Utd2lkdGg9IjAiLz4KDTxnIGlkPSJTVkdSZXBvX3RyYWNlckNhcnJpZXIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgoNPGcgaWQ9IlNWR1JlcG9faWNvbkNhcnJpZXIiPgoNPCEtLSBVcGxvYWRlZCB0bzogU1ZHIFJlcG8sIHd3dy5zdmdyZXBvLmNvbSwgR2VuZXJhdG9yOiBTVkcgUmVwbyBNaXhlciBUb29scyAtLT4gPHN0eWxlIHR5cGU9InRleHQvY3NzIj4gIC5zdDB7ZmlsbDo5YWM2MWU7fSAgPC9zdHlsZT4gPGc+IDxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik0zNzguNjI1LDIwOS40NjVjLTYuNTMxLTM4LjM0NC0xMy42NzItODAtMTUuODQ0LTkxLjg0NGMtNS4zMTMtMjguOTA2LTQzLjM3NS00NS4wNjMtNzEuNjU2LTI0LjIzNCBjLTE0LjgyOCwxMC45MzgtMjguMDk0LDExLjcxOS0zNS4xMjUsMTEuNzE5cy0xNC44MjgsMS41NjMtMzUuMTI1LTExLjcxOWMtMjkuMzkxLTE5LjIxOS02Ni4zNDQtNC42NzItNzEuNjU2LDI0LjIzNCBjLTIuMTcyLDExLjg0NC05LjMxMyw1My41LTE1Ljg0NCw5MS44NDRDNTMuOTA2LDIxOS40MTgsMCwyMzguNzc4LDAsMjYxLjAxMmMwLDMyLjQzOCwxMTQuNjI1LDU4LjcxOSwyNTYsNTguNzE5IGMxNDEuMzkxLDAsMjU2LTI2LjI4MSwyNTYtNTguNzE5QzUxMiwyMzguNzc4LDQ1OC4wOTQsMjE5LjQxOCwzNzguNjI1LDIwOS40NjV6Ii8+IDxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik0xMDkuMTI1LDMzMC40NWw3LjU0Nyw4Ni41MTVjMzkuNTYzLDYuNzE5LDc5LjczNCwxMC4yMTksMTE5LjcwMywxMS4wNzhMMjU2LDQwMS4yNzhsMTkuNjI1LDI2Ljc2NSBjMzkuOTY5LTAuODU5LDgwLjE0MS00LjM1OSwxMTkuNzAzLTExLjA3OGw3LjU0Ny04Ni41MTVjLTQ4LjM3NSw5LjM1OS05Ny45MDYsMTMuNS0xNDYuODc1LDEzLjUgQzIwNy4wMTYsMzQzLjk1LDE1Ny41MTYsMzM5LjgwOSwxMDkuMTI1LDMzMC40NXogTTE4Ni42ODgsNDAxLjk5N2MtMzMuNDY5LTEuNTc4LTM1LjU2My00MS43NjYtMzUuNTYzLTQxLjc2Nmw3NS4xMjUsMTQuNjcyIEMyMjYuMjUsMzc0LjkwMywyMjAuMTU2LDQwMy41OSwxODYuNjg4LDQwMS45OTd6IE0zNjAuODc1LDM2MC4yMzFjMCwwLTIuMDk0LDQwLjE4OC0zNS41NjMsNDEuNzY2IGMtMzMuNDY5LDEuNTk0LTM5LjU2My0yNy4wOTQtMzkuNTYzLTI3LjA5NEwzNjAuODc1LDM2MC4yMzF6Ii8+IDwvZz4gPC9nPgoNPC9zdmc+"/>
+          </defs>
+          <use id="hacker-svgrepo-com" href="#img1" transform="matrix(1.094,0,0,1.094,102,102)"/>
+        </svg>
+      </a>
+
+      <nav aria-label="Primary Workspace Navigation">
+        <ul class="nav-menu">
+          <li><a href="#chain" class="nav-tab active" data-route="chain" id="navTabChain">Data Chain</a></li>
+          <li><a href="#notes" class="nav-tab" data-route="notes" id="navTabNotes">Notes</a></li>
+          <li><a href="#schedule" class="nav-tab" data-route="schedule" id="navTabSchedule">Schedule &amp; Timeline</a></li>
+          <li><a href="#workspaces" class="nav-tab" data-route="workspaces" id="navTabWorkspaces">Workspaces</a></li>
+        </ul>
+      </nav>
+
+      <div class="ws-switcher">
+        <label for="headerWorkspaceSelect" class="ws-switcher-label">Workspace:</label>
+        <select id="headerWorkspaceSelect" aria-label="Active workspace"></select>
+      </div>
+    </div>
+
+    <!-- Contextual Actions: Data Chain -->
+    <div class="nav-actions-group" id="chainNavActions">
+      <button type="button" class="btn-primary" id="chainToggleAddBtn">+ Add Node</button>
+      <button type="button" class="btn-outline" id="chainLinkModeBtn">Link Nodes</button>
+      <button type="button" class="btn-outline" id="chainExportBtn">Export</button>
+      <button type="button" class="btn-outline" id="chainUploadBtn">Upload</button>
+      <input type="file" id="chainUploadInput" accept=".json,application/json" class="hidden">
+    </div>
+
+    <!-- Contextual Actions: Notes -->
+    <div class="nav-actions-group hidden" id="notesNavActions">
+      <button type="button" class="btn-primary" id="notesNewBtn">+ New Note</button>
+      <button type="button" class="btn-outline" id="notesExportBtn">Export</button>
+      <button type="button" class="btn-outline" id="notesUploadBtn">Upload</button>
+      <input type="file" id="notesUploadInput" accept=".json,application/json" class="hidden">
+    </div>
+
+    <!-- Contextual Actions: Schedule & Timeline -->
+    <div class="nav-actions-group hidden" id="schedNavActions">
+      <button type="button" class="btn-primary" id="schedToggleAddBtn">+ Add Entry</button>
+      <button type="button" class="btn-outline" id="schedExportBtn">Export</button>
+      <button type="button" class="btn-outline" id="schedUploadBtn">Upload</button>
+      <input type="file" id="schedUploadInput" accept=".json,application/json" class="hidden">
+    </div>
+
+    <!-- Contextual Actions: Workspaces -->
+    <div class="nav-actions-group hidden" id="wsNavActions">
+      <button type="button" class="btn-primary" id="wsFocusCreateBtn">+ New Workspace</button>
+      <button type="button" class="btn-outline" id="wsRefreshBtn">Refresh</button>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       VIEW 1: DATA CHAIN MODULE
+       ========================================================= -->
+  <main class="container" id="moduleChain">
+    <section class="chain-add-bar" id="chainAddBar">
+      <form class="chain-add-form" id="chainAddNodeForm">
+        <div class="form-group">
+          <label for="chainTitleInput">Title</label>
+          <input type="text" id="chainTitleInput" required maxlength="50" placeholder="Node title">
+        </div>
+        <div class="form-group">
+          <label for="chainDescInput">Description</label>
+          <input type="text" id="chainDescInput" required maxlength="300" placeholder="Data description">
+        </div>
+        <div class="form-group">
+          <label for="chainLinkFromSelect">Link From (Optional)</label>
+          <select id="chainLinkFromSelect"></select>
+        </div>
+        <button type="submit" class="btn-primary">Add to Chain</button>
+      </form>
+    </section>
+
+    <div class="status-line" id="chainStatusLine">
+      Connecting to SQLite workspace...
+    </div>
+
+    <section class="chain-workspace" id="chainWorkspace">
+      <div class="chain-canvas-box" id="chainCanvasBox">
+        <canvas id="chainCanvas"></canvas>
+      </div>
+
+      <aside class="chain-inspector hidden" id="chainInspectorPanel">
+        <div class="chain-inspector-header">
+          <h2 id="chainInspectorHeading">Node Details</h2>
+          <button type="button" class="btn-sm" id="chainCloseInspectorBtn">Close</button>
+        </div>
+
+        <form id="chainEditNodeForm" style="display: flex; flex-direction: column; gap: 12px; flex: 1;">
+          <div class="form-group">
+            <label for="chainEditTitleInput">Title</label>
+            <input type="text" id="chainEditTitleInput" required maxlength="50">
+          </div>
+
+          <div class="form-group">
+            <label for="chainEditDescInput">Description</label>
+            <textarea id="chainEditDescInput" required maxlength="300"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>Links</label>
+            <div class="chain-link-list" id="chainInspectorLinks"></div>
+          </div>
+
+          <div class="chain-inspector-actions">
+            <button type="submit" class="btn-primary">Save</button>
+            <button type="button" class="btn-outline" id="chainDeleteNodeBtn">Delete</button>
+          </div>
+        </form>
+      </aside>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       VIEW 2: NOTES MODULE
+       ========================================================= -->
+  <main class="container hidden" id="moduleNotes">
+    <div class="notes-search-box">
+      <input type="text" id="notesSearchInput" placeholder="Search notes by title or content..." aria-label="Search notes">
+      <button type="button" id="notesClearSearchBtn">Clear</button>
+    </div>
+
+    <div class="status-line" id="notesStatusLine">Ready. Notes are stored in SQLite.</div>
+
+    <section class="notes-editor-box" id="notesEditorBox">
+      <div class="notes-editor-header">
+        <h2 id="notesEditorHeading">New Note</h2>
+        <span id="notesEditingBadge" style="font-size: 12px; font-weight: bold;">CREATE MODE</span>
+      </div>
+      <form id="notesForm">
+        <div class="form-group">
+          <label for="notesTitleInput">Title</label>
+          <input type="text" id="notesTitleInput" required maxlength="100" placeholder="Enter note title">
+        </div>
+        <div class="form-group">
+          <label for="notesBodyInput">Note Content</label>
+          <textarea id="notesBodyInput" required maxlength="10000" placeholder="Write your note content here..."></textarea>
+        </div>
+        <div class="notes-editor-actions">
+          <button type="submit" class="btn-primary" id="notesSaveBtn">Save Note</button>
+          <button type="button" class="btn-outline" id="notesCancelClearBtn">Clear</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="notes-grid" id="notesGrid"></section>
+  </main>
+
+  <!-- =========================================================
+       VIEW 3: SCHEDULE & TIMELINE MODULE
+       ========================================================= -->
+  <main class="container hidden" id="moduleSchedule">
+    <div class="status-line" id="schedStatusLine">
+      Ready. Entries are stored in SQLite.
+    </div>
+
+    <section class="sched-entry-panel hidden" id="schedEntryPanel">
+      <div class="sched-panel-header">
+        <h2 id="schedPanelHeading">Add Schedule Entry</h2>
+        <span id="schedPanelModeBadge" style="font-size: 12px; font-weight: bold;">NEW ENTRY</span>
+      </div>
+      <form id="schedEntryForm">
+        <div class="sched-form-grid">
+          <div class="form-group">
+            <label for="schedDateInput">Date (YYYY-MM-DD)</label>
+            <input type="date" id="schedDateInput" required>
+          </div>
+          <div class="form-group">
+            <label for="schedTimeInput">Time (HH:MM)</label>
+            <input type="time" id="schedTimeInput" required>
+          </div>
+          <div class="form-group">
+            <label for="schedTagInput">Category / Tag</label>
+            <input type="text" id="schedTagInput" list="schedTagSuggestions" maxlength="30" required placeholder="Work, Study, Task...">
+            <datalist id="schedTagSuggestions">
+              <option value="Work"></option>
+              <option value="Study"></option>
+              <option value="Personal"></option>
+              <option value="Task"></option>
+              <option value="Meeting"></option>
+            </datalist>
+          </div>
+          <div class="form-group">
+            <label for="schedStatusSelect">Status</label>
+            <select id="schedStatusSelect">
+              <option value="Planned">Planned</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Done">Done</option>
+            </select>
+          </div>
+          <div class="form-group span-4">
+            <label for="schedTitleInput">Title</label>
+            <input type="text" id="schedTitleInput" required maxlength="100" placeholder="Enter schedule or milestone title">
+          </div>
+          <div class="form-group span-4">
+            <label for="schedDescInput">Description / Notes</label>
+            <textarea id="schedDescInput" maxlength="1000" placeholder="Optional details, agenda items, or notes..."></textarea>
+          </div>
+        </div>
+        <div class="sched-panel-actions">
+          <button type="submit" class="btn-primary" id="schedSaveEntryBtn">Save Entry</button>
+          <button type="button" class="btn-outline" id="schedCancelEntryBtn">Cancel</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="sched-controls-bar">
+      <div class="sched-search-box">
+        <input type="text" id="schedSearchInput" placeholder="Search by title, description, or tag..." aria-label="Search entries">
+        <button type="button" id="schedClearSearchBtn">Clear</button>
+      </div>
+
+      <div class="sched-filter-view-group">
+        <select id="schedStatusFilterSelect" aria-label="Filter by status">
+          <option value="All">Status: All</option>
+          <option value="Planned">Planned</option>
+          <option value="In Progress">In Progress</option>
+          <option value="Done">Done</option>
+        </select>
+
+        <div class="sched-view-tabs" role="tablist" aria-label="View mode">
+          <button type="button" id="schedTimelineViewBtn" class="active">Timeline</button>
+          <button type="button" id="schedTableViewBtn">Schedule Table</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="schedTimelineView" class="timeline-container"></section>
+
+    <section id="schedTableView" class="sched-table-wrap hidden">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Title &amp; Notes</th>
+            <th>Tag</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="schedTableBody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       VIEW 4: WORKSPACES MANAGER
+       ========================================================= -->
+  <main class="container hidden" id="moduleWorkspaces">
+    <div class="status-line" id="wsStatusLine">
+      Each workspace maps to its own SQLite database file on disk.
+    </div>
+
+    <section class="ws-create-panel">
+      <div class="ws-panel-header">
+        <h2>Create or Switch Workspace</h2>
+        <span class="mono" style="font-size: 12px;" id="wsActiveBadge">ACTIVE: default</span>
+      </div>
+      <form class="ws-create-form" id="wsCreateForm">
+        <div class="form-group">
+          <label for="wsNameInput">Workspace Name</label>
+          <input type="text" id="wsNameInput" required maxlength="60" placeholder="e.g. Client Alpha, Kernel Notes...">
+        </div>
+        <div class="form-group">
+          <label for="wsDescInput">Description</label>
+          <input type="text" id="wsDescInput" maxlength="200" placeholder="Scope or notes for this workspace">
+        </div>
+        <button type="submit" class="btn-primary">Create &amp; Open</button>
+      </form>
+    </section>
+
+    <section class="ws-grid" id="wsGrid"></section>
+  </main>
+
+  <script>
+    (function () {
+      /* =========================================================
+         SHARED SQLITE WORKSPACE STORE
+         ========================================================= */
+      const Store = (function () {
+        const params = new URLSearchParams(window.location.search);
+        let currentSlug = (params.get('ws') || 'default').toLowerCase().replace(/[^a-z0-9-]/g, '') || 'default';
+        let workspaces = [];
+        let bundle = {
+          workspace: { slug: currentSlug, name: 'Default Workspace', description: '' },
+          chain: { nodes: [], links: [] },
+          notes: [],
+          schedule: []
+        };
+        const listeners = new Set();
+
+        function notify() {
+          listeners.forEach((fn) => fn(bundle, workspaces));
+        }
+
+        async function fetchWorkspaces() {
+          const res = await fetch('/api/workspaces');
+          if (!res.ok) throw new Error('Failed to load workspaces');
+          const data = await res.json();
+          workspaces = Array.isArray(data.workspaces) ? data.workspaces : [];
+          return workspaces;
+        }
+
+        async function loadWorkspace(slug) {
+          const target = slug || currentSlug;
+          let res = await fetch(`/api/workspaces/${encodeURIComponent(target)}`);
+          if (res.status === 404 && target !== 'default') {
+            res = await fetch('/api/workspaces/default');
+            currentSlug = 'default';
+          } else {
+            currentSlug = target;
+          }
+          if (!res.ok) throw new Error('Failed to load workspace SQLite database');
+          bundle = await res.json();
+          await fetchWorkspaces();
+          notify();
+          return bundle;
+        }
+
+        async function persist(partial) {
+          bundle = {
+            ...bundle,
+            ...partial,
+            chain: partial.chain ? partial.chain : bundle.chain,
+            notes: partial.notes ? partial.notes : bundle.notes,
+            schedule: partial.schedule ? partial.schedule : bundle.schedule,
+            workspace: partial.workspace ? { ...bundle.workspace, ...partial.workspace } : bundle.workspace
+          };
+
+          const res = await fetch(`/api/workspaces/${encodeURIComponent(currentSlug)}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(bundle)
+          });
+          if (!res.ok) throw new Error('SQLite save failed');
+          bundle = await res.json();
+          await fetchWorkspaces();
+          notify();
+          return bundle;
+        }
+
+        async function createWorkspace(name, description) {
+          const res = await fetch('/api/workspaces', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, description })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Could not create workspace');
+          currentSlug = data.workspace.slug;
+          bundle = data;
+          await fetchWorkspaces();
+          notify();
+          return bundle;
+        }
+
+        async function deleteWorkspace(slug) {
+          const res = await fetch(`/api/workspaces/${encodeURIComponent(slug)}?force=1`, {
+            method: 'DELETE'
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Could not delete workspace');
+          if (currentSlug === slug) {
+            await loadWorkspace('default');
+          } else {
+            await fetchWorkspaces();
+            notify();
+          }
+        }
+
+        return {
+          subscribe(fn) { listeners.add(fn); },
+          getSlug() { return currentSlug; },
+          getBundle() { return bundle; },
+          getWorkspaces() { return workspaces; },
+          fetchWorkspaces,
+          loadWorkspace,
+          persist,
+          createWorkspace,
+          deleteWorkspace
+        };
+      })();
+
+      /* =========================================================
+         1. DATA CHAIN MODULE CONTROLLER
+         ========================================================= */
+      const ChainModule = (function () {
+        const BG = '#000000';
+        const FG = '#9ac61e';
+        const NODE_W = 190;
+        const NODE_H = 74;
+
+        let nodes = [];
+        let links = [];
+        let selectedId = null;
+        let linkMode = false;
+        let pendingSourceId = null;
+        let signals = [];
+        let isActive = true;
+
+        let pan = { x: 0, y: 0 };
+        let draggingNode = null;
+        let dragOffset = { x: 0, y: 0 };
+        let isPanning = false;
+        let panStart = { x: 0, y: 0 };
+        let downPos = { x: 0, y: 0 };
+        let hasMoved = false;
+
+        const canvas = document.getElementById('chainCanvas');
+        const ctx = canvas.getContext('2d');
+        const canvasBox = document.getElementById('chainCanvasBox');
+        const statusLine = document.getElementById('chainStatusLine');
+        const workspace = document.getElementById('chainWorkspace');
+        const inspectorPanel = document.getElementById('chainInspectorPanel');
+        const addBar = document.getElementById('chainAddBar');
+        const linkModeBtn = document.getElementById('chainLinkModeBtn');
+        const uploadInput = document.getElementById('chainUploadInput');
+
+        function setStatus(text) {
+          statusLine.textContent = `[${Store.getSlug()}.db] ${text}`;
+        }
+
+        function syncFromStore(bundle) {
+          nodes = JSON.parse(JSON.stringify(bundle.chain.nodes || []));
+          links = JSON.parse(JSON.stringify(bundle.chain.links || []));
+          if (selectedId && !nodes.some((n) => n.id === selectedId)) {
+            selectedId = null;
+            inspectorPanel.classList.add('hidden');
+            workspace.classList.remove('with-inspector');
+          }
+          updateLinkFromDropdown();
+          if (selectedId) openInspector(selectedId);
+          setStatus('Synced with SQLite. Drag nodes or click to edit.');
+        }
+
+        async function saveChain() {
+          updateLinkFromDropdown();
+          try {
+            await Store.persist({ chain: { nodes, links } });
+          } catch (err) {
+            setStatus('Error saving chain to SQLite.');
+          }
+        }
+
+        function updateLinkFromDropdown() {
+          const select = document.getElementById('chainLinkFromSelect');
+          const current = select.value;
+          select.innerHTML = '';
+
+          const noneOpt = document.createElement('option');
+          noneOpt.value = '';
+          noneOpt.textContent = 'None (Standalone)';
+          select.appendChild(noneOpt);
+
+          nodes.forEach((n) => {
+            const opt = document.createElement('option');
+            opt.value = n.id;
+            opt.textContent = n.title;
+            select.appendChild(opt);
+          });
+
+          if (selectedId && nodes.some((n) => n.id === selectedId)) {
+            select.value = selectedId;
+          } else if (nodes.length > 0 && current !== '') {
+            select.value = nodes[nodes.length - 1].id;
+          }
+        }
+
+        function resizeCanvas() {
+          const rect = canvasBox.getBoundingClientRect();
+          if (rect.width === 0 || rect.height === 0) return;
+          const dpr = window.devicePixelRatio || 1;
+          canvas.width = rect.width * dpr;
+          canvas.height = rect.height * dpr;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function toWorld(clientX, clientY) {
+          const rect = canvasBox.getBoundingClientRect();
+          return {
+            x: clientX - rect.left - rect.width / 2 - pan.x,
+            y: clientY - rect.top - rect.height / 2 - pan.y
+          };
+        }
+
+        function findNodeAt(wx, wy) {
+          for (let i = nodes.length - 1; i >= 0; i--) {
+            const n = nodes[i];
+            if (
+              wx >= n.x - NODE_W / 2 &&
+              wx <= n.x + NODE_W / 2 &&
+              wy >= n.y - NODE_H / 2 &&
+              wy <= n.y + NODE_H / 2
+            ) {
+              return n;
+            }
+          }
+          return null;
+        }
+
+        function getCurve(src, tgt) {
+          const dx = tgt.x - src.x;
+          const dy = tgt.y - src.y;
+
+          if (Math.abs(dx) < NODE_W * 0.65) {
+            const dirY = dy >= 0 ? 1 : -1;
+            const p0 = { x: src.x, y: src.y + dirY * (NODE_H / 2) };
+            const p3 = { x: tgt.x, y: tgt.y - dirY * (NODE_H / 2) };
+            return {
+              p0,
+              cp1: { x: p0.x, y: p0.y + dirY * 60 },
+              cp2: { x: p3.x, y: p3.y - dirY * 60 },
+              p3
+            };
+          }
+
+          const dirX = dx >= 0 ? 1 : -1;
+          const p0 = { x: src.x + dirX * (NODE_W / 2), y: src.y };
+          const p3 = { x: tgt.x - dirX * (NODE_W / 2), y: tgt.y };
+          const curveOffset = Math.min(Math.abs(dx) * 0.45 + 25, 140);
+
+          return {
+            p0,
+            cp1: { x: p0.x + dirX * curveOffset, y: p0.y },
+            cp2: { x: p3.x - dirX * curveOffset, y: p3.y },
+            p3
+          };
+        }
+
+        function pointOnCurve(p0, cp1, cp2, p3, t) {
+          const u = 1 - t;
+          return {
+            x: u * u * u * p0.x + 3 * u * u * t * cp1.x + 3 * u * t * t * cp2.x + t * t * t * p3.x,
+            y: u * u * u * p0.y + 3 * u * u * t * cp1.y + 3 * u * t * t * cp2.y + t * t * t * p3.y
+          };
+        }
+
+        function wrapText(text, maxWidth) {
+          const words = String(text).split(/\s+/);
+          const lines = [];
+          let line = '';
+          words.forEach((w) => {
+            const test = line ? line + ' ' + w : w;
+            if (ctx.measureText(test).width <= maxWidth) {
+              line = test;
+            } else {
+              if (line) lines.push(line);
+              line = w;
+            }
+          });
+          if (line) lines.push(line);
+          return lines;
+        }
+
+        function draw() {
+          if (isActive) {
+            const rect = canvasBox.getBoundingClientRect();
+            const w = rect.width;
+            const h = rect.height;
+
+            if (w > 0 && h > 0) {
+              ctx.fillStyle = BG;
+              ctx.fillRect(0, 0, w, h);
+
+              ctx.save();
+              ctx.translate(w / 2 + pan.x, h / 2 + pan.y);
+
+              if (links.length > 0 && Math.random() < 0.04) {
+                const pick = links[Math.floor(Math.random() * links.length)];
+                signals.push({ linkId: pick.id, t: 0 });
+              }
+
+              links.forEach((link) => {
+                const src = nodes.find((n) => n.id === link.source);
+                const tgt = nodes.find((n) => n.id === link.target);
+                if (!src || !tgt) return;
+
+                const active = selectedId && (link.source === selectedId || link.target === selectedId);
+                const { p0, cp1, cp2, p3 } = getCurve(src, tgt);
+
+                ctx.beginPath();
+                ctx.moveTo(p0.x, p0.y);
+                ctx.bezierCurveTo(cp1.x, cp1.y, cp2.x, cp2.y, p3.x, p3.y);
+                ctx.strokeStyle = FG;
+                ctx.lineWidth = active ? 2.2 : 1.2;
+                ctx.stroke();
+
+                const prev = pointOnCurve(p0, cp1, cp2, p3, 0.95);
+                const angle = Math.atan2(p3.y - prev.y, p3.x - prev.x);
+                ctx.save();
+                ctx.translate(p3.x, p3.y);
+                ctx.rotate(angle);
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.lineTo(-8, -4);
+                ctx.lineTo(-8, 4);
+                ctx.closePath();
+                ctx.fillStyle = FG;
+                ctx.fill();
+                ctx.restore();
+              });
+
+              for (let i = signals.length - 1; i >= 0; i--) {
+                const s = signals[i];
+                s.t += 0.008;
+                if (s.t >= 1) {
+                  signals.splice(i, 1);
+                  continue;
+                }
+                const link = links.find((l) => l.id === s.linkId);
+                if (!link) {
+                  signals.splice(i, 1);
+                  continue;
+                }
+                const src = nodes.find((n) => n.id === link.source);
+                const tgt = nodes.find((n) => n.id === link.target);
+                if (!src || !tgt) continue;
+
+                const { p0, cp1, cp2, p3 } = getCurve(src, tgt);
+                const pt = pointOnCurve(p0, cp1, cp2, p3, s.t);
+
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, 3.2, 0, Math.PI * 2);
+                ctx.fillStyle = FG;
+                ctx.fill();
+              }
+
+              nodes.forEach((node) => {
+                const inverted = node.id === selectedId || (linkMode && node.id === pendingSourceId);
+                const left = node.x - NODE_W / 2;
+                const top = node.y - NODE_H / 2;
+
+                ctx.fillStyle = inverted ? FG : BG;
+                ctx.fillRect(left, top, NODE_W, NODE_H);
+
+                ctx.strokeStyle = FG;
+                ctx.lineWidth = inverted ? 2 : 1;
+                ctx.strokeRect(left, top, NODE_W, NODE_H);
+
+                ctx.beginPath();
+                ctx.moveTo(left, top + 24);
+                ctx.lineTo(left + NODE_W, top + 24);
+                ctx.strokeStyle = inverted ? BG : FG;
+                ctx.lineWidth = 1;
+                ctx.stroke();
+
+                ctx.fillStyle = inverted ? BG : FG;
+                ctx.font = 'bold 12px Arial, sans-serif';
+                ctx.textBaseline = 'middle';
+                const title = node.title.length > 23 ? node.title.slice(0, 21) + '...' : node.title;
+                ctx.fillText(title, left + 8, top + 12);
+
+                ctx.font = '11px Arial, sans-serif';
+                const lines = wrapText(node.description, NODE_W - 16);
+                if (lines[0]) {
+                  ctx.fillText(lines[0], left + 8, top + 38);
+                }
+                if (lines[1]) {
+                  const line2 = lines.length > 2 ? lines[1].slice(0, 24) + '...' : lines[1];
+                  ctx.fillText(line2, left + 8, top + 55);
+                }
+              });
+
+              ctx.restore();
+            }
+          }
+          requestAnimationFrame(draw);
+        }
+
+        function openInspector(nodeId) {
+          selectedId = nodeId;
+          updateLinkFromDropdown();
+          const node = nodes.find((n) => n.id === nodeId);
+
+          if (!node) {
+            inspectorPanel.classList.add('hidden');
+            workspace.classList.remove('with-inspector');
+            setTimeout(resizeCanvas, 0);
+            return;
+          }
+
+          inspectorPanel.classList.remove('hidden');
+          workspace.classList.add('with-inspector');
+          setTimeout(resizeCanvas, 0);
+
+          document.getElementById('chainEditTitleInput').value = node.title;
+          document.getElementById('chainEditDescInput').value = node.description;
+
+          const list = document.getElementById('chainInspectorLinks');
+          list.innerHTML = '';
+          const attached = links.filter((l) => l.source === node.id || l.target === node.id);
+
+          if (attached.length === 0) {
+            const empty = document.createElement('div');
+            empty.style.fontSize = '12px';
+            empty.style.opacity = '0.7';
+            empty.textContent = 'No links connected.';
+            list.appendChild(empty);
+          } else {
+            attached.forEach((l) => {
+              const isOut = l.source === node.id;
+              const peerId = isOut ? l.target : l.source;
+              const peer = nodes.find((n) => n.id === peerId);
+              const peerName = peer ? peer.title : peerId;
+
+              const row = document.createElement('div');
+              row.className = 'chain-link-row';
+
+              const label = document.createElement('span');
+              label.textContent = (isOut ? 'To: ' : 'From: ') + peerName;
+              label.addEventListener('click', () => openInspector(peerId));
+
+              const removeBtn = document.createElement('button');
+              removeBtn.type = 'button';
+              removeBtn.className = 'btn-sm';
+              removeBtn.textContent = 'Remove';
+              removeBtn.addEventListener('click', async () => {
+                links = links.filter((item) => item.id !== l.id);
+                await saveChain();
+                openInspector(node.id);
+                setStatus('Removed link.');
+              });
+
+              row.appendChild(label);
+              row.appendChild(removeBtn);
+              list.appendChild(row);
+            });
+          }
+        }
+
+        document.getElementById('chainAddNodeForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const title = document.getElementById('chainTitleInput').value.trim();
+          const description = document.getElementById('chainDescInput').value.trim();
+          const sourceId = document.getElementById('chainLinkFromSelect').value;
+
+          if (!title || !description) return;
+
+          const newId = 'node_' + Date.now();
+          let x = 0;
+          let y = 0;
+
+          const parent = nodes.find((n) => n.id === sourceId);
+          if (parent) {
+            x = parent.x + 230;
+            y = parent.y + (nodes.length % 2 === 0 ? -40 : 40);
+          } else if (nodes.length > 0) {
+            const last = nodes[nodes.length - 1];
+            x = last.x + 230;
+            y = last.y;
+          }
+
+          nodes.push({ id: newId, title, description, x, y });
+
+          if (parent) {
+            const linkId = 'link_' + Date.now();
+            links.push({ id: linkId, source: parent.id, target: newId });
+            signals.push({ linkId, t: 0 });
+          }
+
+          document.getElementById('chainTitleInput').value = '';
+          document.getElementById('chainDescInput').value = '';
+          await saveChain();
+          openInspector(newId);
+          setStatus(`Added "${title}" to the chain.`);
+        });
+
+        document.getElementById('chainEditNodeForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const node = nodes.find((n) => n.id === selectedId);
+          if (!node) return;
+          node.title = document.getElementById('chainEditTitleInput').value.trim();
+          node.description = document.getElementById('chainEditDescInput').value.trim();
+          await saveChain();
+          openInspector(node.id);
+          setStatus(`Updated "${node.title}".`);
+        });
+
+        document.getElementById('chainDeleteNodeBtn').addEventListener('click', async () => {
+          if (!selectedId) return;
+          const removed = nodes.find((n) => n.id === selectedId);
+          nodes = nodes.filter((n) => n.id !== selectedId);
+          links = links.filter((l) => l.source !== selectedId && l.target !== selectedId);
+          selectedId = null;
+          await saveChain();
+          openInspector(null);
+          setStatus(removed ? `Deleted "${removed.title}".` : 'Deleted node.');
+        });
+
+        document.getElementById('chainCloseInspectorBtn').addEventListener('click', () => {
+          openInspector(null);
+        });
+
+        document.getElementById('chainToggleAddBtn').addEventListener('click', () => {
+          addBar.classList.toggle('hidden');
+          setTimeout(resizeCanvas, 0);
+        });
+
+        linkModeBtn.addEventListener('click', () => {
+          linkMode = !linkMode;
+          pendingSourceId = null;
+          linkModeBtn.classList.toggle('active', linkMode);
+          linkModeBtn.textContent = linkMode ? 'Linking: Click Source' : 'Link Nodes';
+          setStatus(
+            linkMode
+              ? 'Link mode active: click the first node, then click the target node.'
+              : 'Link mode off.'
+          );
+        });
+
+        document.getElementById('chainExportBtn').addEventListener('click', () => {
+          const payload = JSON.stringify({ nodes, links }, null, 2);
+          const blob = new Blob([payload], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `${Store.getSlug()}-data-chain.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          setStatus(`Exported ${nodes.length} nodes and ${links.length} links.`);
+        });
+
+        document.getElementById('chainUploadBtn').addEventListener('click', () => {
+          uploadInput.value = '';
+          uploadInput.click();
+        });
+
+        uploadInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+
+          const reader = new FileReader();
+          reader.onload = async (event) => {
+            try {
+              const parsed = JSON.parse(event.target.result);
+              if (!parsed || !Array.isArray(parsed.nodes) || !Array.isArray(parsed.links)) {
+                setStatus('Invalid JSON: expected "nodes" and "links" arrays.');
+                return;
+              }
+
+              const nodeIds = new Set(parsed.nodes.map((n) => n.id));
+              const normalizedLinks = [];
+              for (let i = 0; i < parsed.links.length; i++) {
+                const l = parsed.links[i];
+                const src = l && (typeof l.source === 'string' ? l.source : l.from);
+                const tgt = l && (typeof l.target === 'string' ? l.target : l.to);
+                if (!src || !tgt || !nodeIds.has(src) || !nodeIds.has(tgt)) {
+                  setStatus('Invalid JSON: each link must reference valid node IDs.');
+                  return;
+                }
+                normalizedLinks.push({
+                  id: typeof l.id === 'string' ? l.id : 'link_' + Date.now() + '_' + i,
+                  source: src,
+                  target: tgt
+                });
+              }
+
+              nodes = parsed.nodes.map((n) => ({
+                id: String(n.id),
+                title: String(n.title),
+                description: String(n.description),
+                x: Number(n.x) || 0,
+                y: Number(n.y) || 0
+              }));
+              links = normalizedLinks;
+              signals = [];
+              selectedId = null;
+              pendingSourceId = null;
+              linkMode = false;
+              linkModeBtn.classList.remove('active');
+              linkModeBtn.textContent = 'Link Nodes';
+              pan = { x: 0, y: 0 };
+
+              await saveChain();
+              openInspector(null);
+              setStatus(`Uploaded "${file.name}" into SQLite.`);
+            } catch (err) {
+              setStatus('Invalid JSON file: unable to parse.');
+            }
+          };
+          reader.readAsText(file);
+        });
+
+        function handlePointerDown(clientX, clientY) {
+          downPos = { x: clientX, y: clientY };
+          hasMoved = false;
+          const world = toWorld(clientX, clientY);
+          const hit = findNodeAt(world.x, world.y);
+
+          if (linkMode) {
+            if (hit) {
+              if (!pendingSourceId) {
+                pendingSourceId = hit.id;
+                linkModeBtn.textContent = 'Linking: Click Target';
+                setStatus(`Source "${hit.title}" selected. Click a target node to connect.`);
+              } else if (pendingSourceId === hit.id) {
+                pendingSourceId = null;
+                linkModeBtn.textContent = 'Linking: Click Source';
+                setStatus('Source cleared. Click a source node.');
+              } else {
+                const duplicate = links.some(
+                  (l) => l.source === pendingSourceId && l.target === hit.id
+                );
+                if (!duplicate) {
+                  const newLinkId = 'link_' + Date.now();
+                  links.push({ id: newLinkId, source: pendingSourceId, target: hit.id });
+                  signals.push({ linkId: newLinkId, t: 0 });
+                  saveChain();
+                  if (selectedId) openInspector(selectedId);
+                  setStatus(`Linked to "${hit.title}".`);
+                } else {
+                  setStatus('Those nodes are already linked in that direction.');
+                }
+                pendingSourceId = null;
+                linkModeBtn.textContent = 'Linking: Click Source';
+              }
+            }
+            return;
+          }
+
+          if (hit) {
+            draggingNode = hit;
+            dragOffset = { x: world.x - hit.x, y: world.y - hit.y };
+          } else {
+            isPanning = true;
+            panStart = { x: clientX - pan.x, y: clientY - pan.y };
+          }
+        }
+
+        function handlePointerMove(clientX, clientY) {
+          if (!isActive) return;
+          if (Math.hypot(clientX - downPos.x, clientY - downPos.y) > 4) {
+            hasMoved = true;
+          }
+          if (draggingNode) {
+            const world = toWorld(clientX, clientY);
+            draggingNode.x = Math.round(world.x - dragOffset.x);
+            draggingNode.y = Math.round(world.y - dragOffset.y);
+            return;
+          }
+          if (isPanning) {
+            pan.x = clientX - panStart.x;
+            pan.y = clientY - panStart.y;
+            return;
+          }
+          const world = toWorld(clientX, clientY);
+          canvas.style.cursor = findNodeAt(world.x, world.y) ? 'pointer' : 'grab';
+        }
+
+        function handlePointerUp() {
+          if (draggingNode) {
+            if (!hasMoved) {
+              openInspector(draggingNode.id);
+              setStatus(`Selected "${draggingNode.title}".`);
+            } else {
+              saveChain();
+            }
+            draggingNode = null;
+          } else if (isPanning) {
+            isPanning = false;
+            if (!hasMoved) {
+              openInspector(null);
+            }
+          }
+        }
+
+        canvas.addEventListener('mousedown', (e) => {
+          if (e.button === 0) handlePointerDown(e.clientX, e.clientY);
+        });
+        window.addEventListener('mousemove', (e) => handlePointerMove(e.clientX, e.clientY));
+        window.addEventListener('mouseup', handlePointerUp);
+
+        canvas.addEventListener('touchstart', (e) => {
+          if (e.touches.length === 1) handlePointerDown(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+        canvas.addEventListener('touchmove', (e) => {
+          if (e.touches.length === 1) handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+        canvas.addEventListener('touchend', handlePointerUp);
+
+        window.addEventListener('resize', () => {
+          if (isActive) resizeCanvas();
+        });
+
+        return {
+          init() {
+            resizeCanvas();
+            draw();
+          },
+          syncFromStore,
+          onActivate() {
+            isActive = true;
+            requestAnimationFrame(resizeCanvas);
+          },
+          onDeactivate() {
+            isActive = false;
+          }
+        };
+      })();
+
+      /* =========================================================
+         2. NOTES MODULE CONTROLLER
+         ========================================================= */
+      const NotesModule = (function () {
+        let notes = [];
+        let editingId = null;
+        let searchQuery = '';
+
+        const editorBox = document.getElementById('notesEditorBox');
+        const editorHeading = document.getElementById('notesEditorHeading');
+        const editingBadge = document.getElementById('notesEditingBadge');
+        const noteForm = document.getElementById('notesForm');
+        const noteTitleInput = document.getElementById('notesTitleInput');
+        const noteBodyInput = document.getElementById('notesBodyInput');
+        const saveNoteBtn = document.getElementById('notesSaveBtn');
+        const cancelClearBtn = document.getElementById('notesCancelClearBtn');
+        const notesGrid = document.getElementById('notesGrid');
+        const searchInput = document.getElementById('notesSearchInput');
+        const clearSearchBtn = document.getElementById('notesClearSearchBtn');
+        const statusLine = document.getElementById('notesStatusLine');
+        const newNoteBtn = document.getElementById('notesNewBtn');
+        const exportNotesBtn = document.getElementById('notesExportBtn');
+        const uploadNotesBtn = document.getElementById('notesUploadBtn');
+        const uploadNotesInput = document.getElementById('notesUploadInput');
+
+        function setStatus(message) {
+          statusLine.textContent = `[${Store.getSlug()}.db] ${message}`;
+        }
+
+        function formatDateTime(isoString) {
+          const date = new Date(isoString);
+          if (Number.isNaN(date.getTime())) return 'Unknown date';
+          return date.toLocaleString([], {
+            year: 'numeric',
+            month: 'short',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit'
+          });
+        }
+
+        async function saveNotes() {
+          try {
+            await Store.persist({ notes });
+          } catch (err) {
+            setStatus('Warning: could not write notes to SQLite.');
+          }
+        }
+
+        function setEditorMode(mode, note = null) {
+          editorBox.classList.remove('hidden');
+          if (mode === 'edit' && note) {
+            editingId = note.id;
+            editorHeading.textContent = 'Edit Note';
+            editingBadge.textContent = 'EDIT MODE';
+            saveNoteBtn.textContent = 'Update Note';
+            cancelClearBtn.textContent = 'Cancel';
+            noteTitleInput.value = note.title;
+            noteBodyInput.value = note.body;
+            noteTitleInput.focus();
+          } else {
+            editingId = null;
+            editorHeading.textContent = 'New Note';
+            editingBadge.textContent = 'CREATE MODE';
+            saveNoteBtn.textContent = 'Save Note';
+            cancelClearBtn.textContent = 'Clear';
+            noteTitleInput.value = '';
+            noteBodyInput.value = '';
+          }
+        }
+
+        function renderNotes() {
+          const normalizedQuery = searchQuery.trim().toLowerCase();
+          const filtered = notes.filter((note) => {
+            if (!normalizedQuery) return true;
+            return (
+              String(note.title || '').toLowerCase().includes(normalizedQuery) ||
+              String(note.body || '').toLowerCase().includes(normalizedQuery)
+            );
+          });
+
+          notesGrid.innerHTML = '';
+
+          if (filtered.length === 0) {
+            const empty = document.createElement('div');
+            empty.className = 'notes-empty-state';
+            empty.textContent = normalizedQuery
+              ? `No notes match "${searchQuery}".`
+              : 'No notes saved in this workspace yet.';
+            notesGrid.appendChild(empty);
+            return;
+          }
+
+          filtered.forEach((note) => {
+            const card = document.createElement('article');
+            card.className = 'note-card';
+
+            const top = document.createElement('div');
+            top.className = 'note-top';
+
+            const titleEl = document.createElement('h3');
+            titleEl.className = 'note-title';
+            titleEl.textContent = note.title;
+
+            const metaEl = document.createElement('span');
+            metaEl.className = 'note-meta';
+            metaEl.textContent = formatDateTime(note.updatedAt);
+
+            top.appendChild(titleEl);
+            top.appendChild(metaEl);
+
+            const bodyEl = document.createElement('p');
+            bodyEl.className = 'note-body';
+            bodyEl.textContent = note.body;
+
+            const actions = document.createElement('div');
+            actions.className = 'note-actions';
+
+            const editBtn = document.createElement('button');
+            editBtn.type = 'button';
+            editBtn.className = 'btn-sm';
+            editBtn.textContent = 'Edit';
+            editBtn.addEventListener('click', () => {
+              setEditorMode('edit', note);
+              editorBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+              setStatus(`Editing "${note.title}".`);
+            });
+
+            const deleteBtn = document.createElement('button');
+            deleteBtn.type = 'button';
+            deleteBtn.className = 'btn-sm';
+            deleteBtn.textContent = 'Delete';
+            deleteBtn.addEventListener('click', async () => {
+              const removedTitle = note.title;
+              notes = notes.filter((item) => item.id !== note.id);
+              if (editingId === note.id) setEditorMode('create');
+              await saveNotes();
+              renderNotes();
+              setStatus(`Deleted note "${removedTitle}".`);
+            });
+
+            actions.appendChild(editBtn);
+            actions.appendChild(deleteBtn);
+
+            card.appendChild(top);
+            card.appendChild(bodyEl);
+            card.appendChild(actions);
+
+            notesGrid.appendChild(card);
+          });
+        }
+
+        noteForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const title = noteTitleInput.value.trim();
+          const body = noteBodyInput.value.trim();
+          if (!title || !body) return;
+
+          const nowIso = new Date().toISOString();
+
+          if (editingId) {
+            const target = notes.find((n) => n.id === editingId);
+            if (target) {
+              target.title = title;
+              target.body = body;
+              target.updatedAt = nowIso;
+              notes = [target, ...notes.filter((n) => n.id !== editingId)];
+              await saveNotes();
+              renderNotes();
+              setEditorMode('create');
+              setStatus(`Updated note "${title}".`);
+              return;
+            }
+          }
+
+          notes.unshift({
+            id: 'note_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            title,
+            body,
+            updatedAt: nowIso
+          });
+          await saveNotes();
+          renderNotes();
+          setEditorMode('create');
+          setStatus(`Saved new note "${title}".`);
+        });
+
+        cancelClearBtn.addEventListener('click', () => {
+          const wasEditing = Boolean(editingId);
+          setEditorMode('create');
+          setStatus(wasEditing ? 'Edit cancelled.' : 'Composer cleared.');
+        });
+
+        newNoteBtn.addEventListener('click', () => {
+          setEditorMode('create');
+          editorBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          noteTitleInput.focus();
+        });
+
+        searchInput.addEventListener('input', (e) => {
+          searchQuery = e.target.value;
+          renderNotes();
+        });
+
+        clearSearchBtn.addEventListener('click', () => {
+          searchInput.value = '';
+          searchQuery = '';
+          renderNotes();
+          searchInput.focus();
+        });
+
+        exportNotesBtn.addEventListener('click', () => {
+          const payload = JSON.stringify(notes, null, 2);
+          const blob = new Blob([payload], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = `${Store.getSlug()}-notes.json`;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          URL.revokeObjectURL(url);
+          setStatus(`Exported ${notes.length} note(s).`);
+        });
+
+        uploadNotesBtn.addEventListener('click', () => {
+          uploadNotesInput.value = '';
+          uploadNotesInput.click();
+        });
+
+        uploadNotesInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+
+          const reader = new FileReader();
+          reader.onload = async (event) => {
+            try {
+              const parsed = JSON.parse(event.target.result);
+              const rawList = Array.isArray(parsed)
+                ? parsed
+                : (parsed && Array.isArray(parsed.notes) ? parsed.notes : null);
+              if (!rawList) {
+                setStatus('Upload failed: JSON must be an array of notes.');
+                return;
+              }
+              notes = rawList.map((item, i) => ({
+                id: typeof item.id === 'string' && item.id.trim() ? item.id.trim() : 'note_' + Date.now() + '_' + i,
+                title: String(item.title || 'Untitled').trim(),
+                body: String(item.body || '').trim(),
+                updatedAt: typeof item.updatedAt === 'string' ? item.updatedAt : new Date().toISOString()
+              }));
+              await saveNotes();
+              setEditorMode('create');
+              renderNotes();
+              setStatus(`Uploaded ${notes.length} note(s) into SQLite.`);
+            } catch (err) {
+              setStatus('Upload failed: invalid JSON.');
+            }
+          };
+          reader.readAsText(file);
+        });
+
+        return {
+          init() {
+            setEditorMode('create');
+          },
+          syncFromStore(bundle) {
+            notes = JSON.parse(JSON.stringify(bundle.notes || []));
+            setEditorMode('create');
+            renderNotes();
+            setStatus('Ready. Notes synced with SQLite.');
+          }
+        };
+      })();
+
+      /* =========================================================
+         3. SCHEDULE & TIMELINE MODULE CONTROLLER
+         ========================================================= */
+      const ScheduleModule = (function () {
+        const VALID_STATUSES = ['Planned', 'In Progress', 'Done'];
+
+        function getTodayDateString() {
+          const now = new Date();
+          const year = now.getFullYear();
+          const month = String(now.getMonth() + 1).padStart(2, '0');
+          const day = String(now.getDate()).padStart(2, '0');
+          return `${year}-${month}-${day}`;
+        }
+
+        let entries = [];
+        let editingId = null;
+        let searchQuery = '';
+        let statusFilter = 'All';
+        let currentView = 'timeline';
+
+        const statusLine = document.getElementById('schedStatusLine');
+        const toggleAddBtn = document.getElementById('schedToggleAddBtn');
+        const exportBtn = document.getElementById('schedExportBtn');
+        const uploadBtn = document.getElementById('schedUploadBtn');
+        const uploadInput = document.getElementById('schedUploadInput');
+
+        const entryPanel = document.getElementById('schedEntryPanel');
+        const panelHeading = document.getElementById('schedPanelHeading');
+        const panelModeBadge = document.getElementById('schedPanelModeBadge');
+        const entryForm = document.getElementById('schedEntryForm');
+        const entryDateInput = document.getElementById('schedDateInput');
+        const entryTimeInput = document.getElementById('schedTimeInput');
+        const entryTagInput = document.getElementById('schedTagInput');
+        const entryStatusSelect = document.getElementById('schedStatusSelect');
+        const entryTitleInput = document.getElementById('schedTitleInput');
+        const entryDescInput = document.getElementById('schedDescInput');
+        const saveEntryBtn = document.getElementById('schedSaveEntryBtn');
+        const cancelEntryBtn = document.getElementById('schedCancelEntryBtn');
+
+        const searchInput = document.getElementById('schedSearchInput');
+        const clearSearchBtn = document.getElementById('schedClearSearchBtn');
+        const statusFilterSelect = document.getElementById('schedStatusFilterSelect');
+        const timelineViewBtn = document.getElementById('schedTimelineViewBtn');
+        const tableViewBtn = document.getElementById('schedTableViewBtn');
+        const timelineView = document.getElementById('schedTimelineView');
+        const tableView = document.getElementById('schedTableView');
+        const scheduleTableBody = document.getElementById('schedTableBody');
+
+        function setStatusMessage(msg) {
+          statusLine.textContent = `[${Store.getSlug()}.db] ${msg}`;
+        }
+
+        async function saveSchedule() {
+          try {
+            await Store.persist({ schedule: entries });
+          } catch (err) {
+            setStatusMessage('Warning: unable to save entries to SQLite.');
+          }
+        }
+
+        function sortChronologically(list) {
+          return [...list].sort((a, b) => {
+            const dateCmp = String(a.date).localeCompare(String(b.date));
+            if (dateCmp !== 0) return dateCmp;
+            return String(a.time).localeCompare(String(b.time));
+          });
+        }
+
+        function getFilteredEntries() {
+          const query = searchQuery.trim().toLowerCase();
+          const filtered = entries.filter((item) => {
+            if (statusFilter !== 'All' && item.status !== statusFilter) return false;
+            if (!query) return true;
+            return (
+              String(item.title || '').toLowerCase().includes(query) ||
+              String(item.description || '').toLowerCase().includes(query) ||
+              String(item.tag || '').toLowerCase().includes(query) ||
+              String(item.date || '').toLowerCase().includes(query)
+            );
+          });
+          return sortChronologically(filtered);
+        }
+
+        async function cycleStatus(entryId) {
+          const item = entries.find((e) => e.id === entryId);
+          if (!item) return;
+          const idx = VALID_STATUSES.indexOf(item.status);
+          item.status = VALID_STATUSES[(idx + 1) % VALID_STATUSES.length];
+          await saveSchedule();
+          render();
+          setStatusMessage(`Updated "${item.title}" status to ${item.status}.`);
+        }
+
+        function openAddPanel() {
+          editingId = null;
+          panelHeading.textContent = 'Add Schedule Entry';
+          panelModeBadge.textContent = 'NEW ENTRY';
+          saveEntryBtn.textContent = 'Save Entry';
+          entryDateInput.value = getTodayDateString();
+          entryTimeInput.value = '09:00';
+          entryTagInput.value = 'Work';
+          entryStatusSelect.value = 'Planned';
+          entryTitleInput.value = '';
+          entryDescInput.value = '';
+          entryPanel.classList.remove('hidden');
+          entryTitleInput.focus();
+        }
+
+        function openEditPanel(entry) {
+          editingId = entry.id;
+          panelHeading.textContent = 'Edit Schedule Entry';
+          panelModeBadge.textContent = 'EDIT MODE';
+          saveEntryBtn.textContent = 'Update Entry';
+          entryDateInput.value = entry.date;
+          entryTimeInput.value = entry.time;
+          entryTagInput.value = entry.tag;
+          entryStatusSelect.value = entry.status;
+          entryTitleInput.value = entry.title;
+          entryDescInput.value = entry.description || '';
+          entryPanel.classList.remove('hidden');
+          entryPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          entryTitleInput.focus();
+        }
+
+        function closePanel() {
+          editingId = null;
+          entryPanel.classList.add('hidden');
+        }
+
+        async function deleteEntry(entryId) {
+          const target = entries.find((e) => e.id === entryId);
+          entries = entries.filter((e) => e.id !== entryId);
+          if (editingId === entryId) closePanel();
+          await saveSchedule();
+          render();
+          setStatusMessage(target ? `Deleted "${target.title}".` : 'Deleted entry.');
+        }
+
+        function formatReadableDate(dateStr) {
+          const parts = String(dateStr).split('-');
+          if (parts.length !== 3) return dateStr;
+          const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+          if (Number.isNaN(dt.getTime())) return dateStr;
+          const weekday = dt.toLocaleDateString('en-US', { weekday: 'short' });
+          return `${dateStr} (${weekday})`;
+        }
+
+        function renderTimeline(filtered) {
+          timelineView.innerHTML = '';
+          if (filtered.length === 0) {
+            const empty = document.createElement('div');
+            empty.className = 'sched-empty-state';
+            empty.textContent = 'No schedule or timeline entries match the current filter.';
+            timelineView.appendChild(empty);
+            return;
+          }
+
+          const groupsMap = new Map();
+          filtered.forEach((item) => {
+            if (!groupsMap.has(item.date)) groupsMap.set(item.date, []);
+            groupsMap.get(item.date).push(item);
+          });
+
+          groupsMap.forEach((dayEntries, dateKey) => {
+            const groupBox = document.createElement('div');
+            groupBox.className = 'date-group';
+
+            const groupHeader = document.createElement('div');
+            groupHeader.className = 'date-group-header';
+
+            const dateTitle = document.createElement('div');
+            dateTitle.className = 'date-group-title';
+            dateTitle.textContent = formatReadableDate(dateKey);
+
+            const countBadge = document.createElement('div');
+            countBadge.className = 'date-group-count';
+            countBadge.textContent = `${dayEntries.length} ${dayEntries.length === 1 ? 'Entry' : 'Entries'}`;
+
+            groupHeader.appendChild(dateTitle);
+            groupHeader.appendChild(countBadge);
+
+            const spine = document.createElement('div');
+            spine.className = 'timeline-spine';
+
+            dayEntries.forEach((item) => {
+              const card = document.createElement('article');
+              const statusClass =
+                item.status === 'Done'
+                  ? 'status-done'
+                  : item.status === 'In Progress'
+                  ? 'status-in-progress'
+                  : 'status-planned';
+              card.className = `timeline-item ${statusClass}`;
+
+              const marker = document.createElement('span');
+              marker.className = 'timeline-marker';
+              card.appendChild(marker);
+
+              const top = document.createElement('div');
+              top.className = 'timeline-item-top';
+
+              const metaLeft = document.createElement('div');
+              metaLeft.className = 'timeline-meta-left';
+
+              const timeBadge = document.createElement('span');
+              timeBadge.className = 'time-badge';
+              timeBadge.textContent = item.time;
+
+              const titleEl = document.createElement('span');
+              titleEl.className = 'item-title';
+              titleEl.textContent = item.title;
+
+              metaLeft.appendChild(timeBadge);
+              metaLeft.appendChild(titleEl);
+
+              const tagBadge = document.createElement('span');
+              tagBadge.className = 'tag-badge';
+              tagBadge.textContent = item.tag;
+
+              top.appendChild(metaLeft);
+              top.appendChild(tagBadge);
+              card.appendChild(top);
+
+              if (item.description && item.description.trim()) {
+                const descEl = document.createElement('p');
+                descEl.className = 'item-desc';
+                descEl.textContent = item.description;
+                card.appendChild(descEl);
+              }
+
+              const actions = document.createElement('div');
+              actions.className = 'item-actions';
+
+              const statusBtn = document.createElement('button');
+              statusBtn.type = 'button';
+              statusBtn.className = 'status-toggle-btn' + (item.status === 'Done' ? ' is-done' : '');
+              statusBtn.textContent = `Status: ${item.status}`;
+              statusBtn.addEventListener('click', () => cycleStatus(item.id));
+
+              const btnGroup = document.createElement('div');
+              btnGroup.className = 'edit-delete-group';
+
+              const editBtn = document.createElement('button');
+              editBtn.type = 'button';
+              editBtn.className = 'btn-sm';
+              editBtn.textContent = 'Edit';
+              editBtn.addEventListener('click', () => openEditPanel(item));
+
+              const delBtn = document.createElement('button');
+              delBtn.type = 'button';
+              delBtn.className = 'btn-sm';
+              delBtn.textContent = 'Delete';
+              delBtn.addEventListener('click', () => deleteEntry(item.id));
+
+              btnGroup.appendChild(editBtn);
+              btnGroup.appendChild(delBtn);
+
+              actions.appendChild(statusBtn);
+              actions.appendChild(btnGroup);
+              card.appendChild(actions);
+
+              spine.appendChild(card);
+            });
+
+            groupBox.appendChild(groupHeader);
+            groupBox.appendChild(spine);
+            timelineView.appendChild(groupBox);
+          });
+        }
+
+        function renderTable(filtered) {
+          scheduleTableBody.innerHTML = '';
+          if (filtered.length === 0) {
+            const row = document.createElement('tr');
+            const cell = document.createElement('td');
+            cell.colSpan = 6;
+            cell.style.textAlign = 'center';
+            cell.textContent = 'No schedule entries match the current filter.';
+            row.appendChild(cell);
+            scheduleTableBody.appendChild(row);
+            return;
+          }
+
+          filtered.forEach((item) => {
+            const row = document.createElement('tr');
+            if (item.status === 'Done') row.className = 'status-done';
+
+            const dateTd = document.createElement('td');
+            dateTd.className = 'mono';
+            dateTd.style.whiteSpace = 'nowrap';
+            dateTd.textContent = item.date;
+
+            const timeTd = document.createElement('td');
+            timeTd.className = 'mono';
+            timeTd.style.whiteSpace = 'nowrap';
+            timeTd.textContent = item.time;
+
+            const titleTd = document.createElement('td');
+            const titleStrong = document.createElement('div');
+            titleStrong.className = 'table-title';
+            titleStrong.style.fontWeight = 'bold';
+            titleStrong.textContent = item.title;
+            titleTd.appendChild(titleStrong);
+
+            if (item.description && item.description.trim()) {
+              const descSmall = document.createElement('div');
+              descSmall.style.fontSize = '13px';
+              descSmall.style.marginTop = '4px';
+              descSmall.textContent = item.description;
+              titleTd.appendChild(descSmall);
+            }
+
+            const tagTd = document.createElement('td');
+            tagTd.textContent = item.tag;
+
+            const statusTd = document.createElement('td');
+            const statusBtn = document.createElement('button');
+            statusBtn.type = 'button';
+            statusBtn.className = 'status-toggle-btn' + (item.status === 'Done' ? ' is-done' : '');
+            statusBtn.textContent = item.status;
+            statusBtn.addEventListener('click', () => cycleStatus(item.id));
+            statusTd.appendChild(statusBtn);
+
+            const actionsTd = document.createElement('td');
+            const actionsWrap = document.createElement('div');
+            actionsWrap.className = 'table-actions';
+
+            const editBtn = document.createElement('button');
+            editBtn.type = 'button';
+            editBtn.className = 'btn-sm';
+            editBtn.textContent = 'Edit';
+            editBtn.addEventListener('click', () => openEditPanel(item));
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'btn-sm';
+            delBtn.textContent = 'Delete';
+            delBtn.addEventListener('click', () => deleteEntry(item.id));
+
+            actionsWrap.appendChild(editBtn);
+            actionsWrap.appendChild(delBtn);
+            actionsTd.appendChild(actionsWrap);
+
+            row.appendChild(dateTd);
+            row.appendChild(timeTd);
+            row.appendChild(titleTd);
+            row.appendChild(tagTd);
+            row.appendChild(statusTd);
+            row.appendChild(actionsTd);
+
+            scheduleTableBody.appendChild(row);
+          });
+        }
+
+        function render() {
+          const filtered = getFilteredEntries();
+          if (currentView === 'timeline') {
+            timelineView.classList.remove('hidden');
+            tableView.classList.add('hidden');
+            renderTimeline(filtered);
+          } else {
+            timelineView.classList.add('hidden');
+            tableView.classList.remove('hidden');
+            renderTable(filtered);
+          }
+        }
+
+        toggleAddBtn.addEventListener('click', () => {
+          if (!entryPanel.classList.contains('hidden') && !editingId) {
+            closePanel();
+          } else {
+            openAddPanel();
+          }
+        });
+
+        entryForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const date = entryDateInput.value.trim();
+          const time = entryTimeInput.value.trim();
+          const tag = entryTagInput.value.trim() || 'General';
+          const status = VALID_STATUSES.includes(entryStatusSelect.value) ? entryStatusSelect.value : 'Planned';
+          const title = entryTitleInput.value.trim();
+          const description = entryDescInput.value.trim();
+          if (!date || !time || !title) return;
+
+          if (editingId) {
+            const target = entries.find((item) => item.id === editingId);
+            if (target) {
+              Object.assign(target, { date, time, tag, status, title, description });
+              await saveSchedule();
+              closePanel();
+              render();
+              setStatusMessage(`Updated entry "${title}".`);
+              return;
+            }
+          }
+
+          entries.push({
+            id: 'entry_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            date,
+            time,
+            tag,
+            status,
+            title,
+            description
+          });
+          await saveSchedule();
+          closePanel();
+          render();
+          setStatusMessage(`Added "${title}" (${date} at ${time}).`);
+        });
+
+        cancelEntryBtn.addEventListener('click', () => closePanel());
+        searchInput.addEventListener('input', (e) => { searchQuery = e.target.value; render(); });
+        clearSearchBtn.addEventListener('click', () => { searchInput.value = ''; searchQuery = ''; render(); });
+        statusFilterSelect.addEventListener('change', (e) => { statusFilter = e.target.value; render(); });
+        timelineViewBtn.addEventListener('click', () => {
+          currentView = 'timeline';
+          timelineViewBtn.classList.add('active');
+          tableViewBtn.classList.remove('active');
+          render();
+        });
+        tableViewBtn.addEventListener('click', () => {
+          currentView = 'table';
+          tableViewBtn.classList.add('active');
+          timelineViewBtn.classList.remove('active');
+          render();
+        });
+
+        exportBtn.addEventListener('click', () => {
+          const ordered = sortChronologically(entries);
+          const payload = JSON.stringify(ordered, null, 2);
+          const blob = new Blob([payload], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `${Store.getSlug()}-schedule.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          setStatusMessage(`Exported ${ordered.length} entries.`);
+        });
+
+        uploadBtn.addEventListener('click', () => { uploadInput.value = ''; uploadInput.click(); });
+        uploadInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = async (event) => {
+            try {
+              const parsed = JSON.parse(event.target.result);
+              const rawList = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.entries) ? parsed.entries : null);
+              if (!rawList) {
+                setStatusMessage('Upload failed: expected array of entries.');
+                return;
+              }
+              entries = rawList.map((item, i) => ({
+                id: typeof item.id === 'string' && item.id.trim() ? item.id.trim() : 'entry_' + Date.now() + '_' + i,
+                date: String(item.date || getTodayDateString()).trim(),
+                time: String(item.time || '09:00').trim(),
+                title: String(item.title || 'Untitled').trim(),
+                tag: String(item.tag || 'General').trim(),
+                status: VALID_STATUSES.includes(item.status) ? item.status : 'Planned',
+                description: String(item.description || '').trim()
+              }));
+              await saveSchedule();
+              closePanel();
+              render();
+              setStatusMessage(`Uploaded ${entries.length} entries into SQLite.`);
+            } catch (err) {
+              setStatusMessage('Upload failed: invalid JSON.');
+            }
+          };
+          reader.readAsText(file);
+        });
+
+        return {
+          init() {},
+          syncFromStore(bundle) {
+            entries = JSON.parse(JSON.stringify(bundle.schedule || []));
+            closePanel();
+            render();
+            setStatusMessage('Ready. Schedule synced with SQLite.');
+          }
+        };
+      })();
+
+      /* =========================================================
+         4. WORKSPACES CONTROLLER
+         ========================================================= */
+      const WorkspacesModule = (function () {
+        const wsGrid = document.getElementById('wsGrid');
+        const wsCreateForm = document.getElementById('wsCreateForm');
+        const wsNameInput = document.getElementById('wsNameInput');
+        const wsDescInput = document.getElementById('wsDescInput');
+        const wsStatusLine = document.getElementById('wsStatusLine');
+        const wsActiveBadge = document.getElementById('wsActiveBadge');
+        const headerSelect = document.getElementById('headerWorkspaceSelect');
+        const focusCreateBtn = document.getElementById('wsFocusCreateBtn');
+        const refreshBtn = document.getElementById('wsRefreshBtn');
+
+        function setStatus(msg) {
+          wsStatusLine.textContent = msg;
+        }
+
+        function renderSwitcher(list, activeSlug) {
+          headerSelect.innerHTML = '';
+          list.forEach((ws) => {
+            const opt = document.createElement('option');
+            opt.value = ws.slug;
+            opt.textContent = `${ws.name} (${ws.slug})`;
+            if (ws.slug === activeSlug) opt.selected = true;
+            headerSelect.appendChild(opt);
+          });
+        }
+
+        function renderGrid(list, activeSlug) {
+          wsActiveBadge.textContent = `ACTIVE: ${activeSlug}`;
+          wsGrid.innerHTML = '';
+
+          list.forEach((ws) => {
+            const isCurrent = ws.slug === activeSlug;
+            const card = document.createElement('article');
+            card.className = 'ws-card' + (isCurrent ? ' is-active' : '');
+
+            const top = document.createElement('div');
+            top.className = 'ws-card-top';
+
+            const title = document.createElement('h3');
+            title.className = 'ws-card-title';
+            title.textContent = ws.name;
+
+            const badge = document.createElement('span');
+            badge.className = 'ws-badge' + (isCurrent ? ' active' : '');
+            badge.textContent = isCurrent ? 'Active' : ws.slug;
+
+            top.appendChild(title);
+            top.appendChild(badge);
+
+            const desc = document.createElement('p');
+            desc.className = 'ws-card-desc';
+            desc.textContent = ws.description || 'Isolated SQLite workspace.';
+
+            const meta = document.createElement('div');
+            meta.className = 'ws-card-meta';
+            meta.textContent = `DB: ${ws.slug}.db | Nodes: ${ws.counts.nodes} | Notes: ${ws.counts.notes} | Schedule: ${ws.counts.schedule}`;
+
+            const actions = document.createElement('div');
+            actions.className = 'ws-card-actions';
+
+            const openBtn = document.createElement('button');
+            openBtn.type = 'button';
+            openBtn.className = isCurrent ? 'btn-sm' : 'btn-primary';
+            openBtn.style.padding = '6px 12px';
+            openBtn.style.fontSize = '13px';
+            openBtn.textContent = isCurrent ? 'Selected' : 'Work in Workspace';
+            openBtn.addEventListener('click', async () => {
+              await selectWorkspace(ws.slug);
+              switchRoute('chain', true);
+            });
+
+            actions.appendChild(openBtn);
+
+            if (ws.slug !== 'default') {
+              const delBtn = document.createElement('button');
+              delBtn.type = 'button';
+              delBtn.className = 'btn-sm';
+              delBtn.textContent = 'Delete DB';
+              delBtn.addEventListener('click', async () => {
+                try {
+                  await Store.deleteWorkspace(ws.slug);
+                  setStatus(`Deleted SQLite database for "${ws.name}".`);
+                } catch (err) {
+                  setStatus(err.message);
+                }
+              });
+              actions.appendChild(delBtn);
+            }
+
+            card.appendChild(top);
+            card.appendChild(desc);
+            card.appendChild(meta);
+            card.appendChild(actions);
+            wsGrid.appendChild(card);
+          });
+        }
+
+        async function selectWorkspace(slug) {
+          const bundle = await Store.loadWorkspace(slug);
+          const url = new URL(window.location.href);
+          url.searchParams.set('ws', bundle.workspace.slug);
+          window.history.replaceState({}, '', url.toString());
+          setStatus(`Switched active SQLite database to "${bundle.workspace.name}" (${bundle.workspace.slug}.db).`);
+        }
+
+        wsCreateForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const name = wsNameInput.value.trim();
+          const desc = wsDescInput.value.trim();
+          if (!name) return;
+          try {
+            const created = await Store.createWorkspace(name, desc);
+            wsNameInput.value = '';
+            wsDescInput.value = '';
+            const url = new URL(window.location.href);
+            url.searchParams.set('ws', created.workspace.slug);
+            window.history.replaceState({}, '', url.toString());
+            setStatus(`Created & opened "${created.workspace.name}" (${created.workspace.slug}.db).`);
+            switchRoute('chain', true);
+          } catch (err) {
+            setStatus(err.message);
+          }
+        });
+
+        headerSelect.addEventListener('change', async (e) => {
+          await selectWorkspace(e.target.value);
+        });
+
+        focusCreateBtn.addEventListener('click', () => {
+          wsNameInput.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          wsNameInput.focus();
+        });
+
+        refreshBtn.addEventListener('click', async () => {
+          await Store.loadWorkspace(Store.getSlug());
+          setStatus('Refreshed workspace list and SQLite state.');
+        });
+
+        return {
+          syncFromStore(bundle, workspaces) {
+            renderSwitcher(workspaces, bundle.workspace.slug);
+            renderGrid(workspaces, bundle.workspace.slug);
+          }
+        };
+      })();
+
+      /* =========================================================
+         5. ROUTER & BOOTSTRAP
+         ========================================================= */
+      const ROUTES = {
+        chain: {
+          title: 'Workspace — Data Chain',
+          tab: document.getElementById('navTabChain'),
+          actions: document.getElementById('chainNavActions'),
+          module: document.getElementById('moduleChain')
+        },
+        notes: {
+          title: 'Workspace — Notes',
+          tab: document.getElementById('navTabNotes'),
+          actions: document.getElementById('notesNavActions'),
+          module: document.getElementById('moduleNotes')
+        },
+        schedule: {
+          title: 'Workspace — Schedule & Timeline',
+          tab: document.getElementById('navTabSchedule'),
+          actions: document.getElementById('schedNavActions'),
+          module: document.getElementById('moduleSchedule')
+        },
+        workspaces: {
+          title: 'Workspace — Workspaces Manager',
+          tab: document.getElementById('navTabWorkspaces'),
+          actions: document.getElementById('wsNavActions'),
+          module: document.getElementById('moduleWorkspaces')
+        }
+      };
+
+      function switchRoute(routeKey, updateHash = false) {
+        const key = ROUTES[routeKey] ? routeKey : 'chain';
+
+        Object.keys(ROUTES).forEach((r) => {
+          const item = ROUTES[r];
+          const isTarget = r === key;
+          item.tab.classList.toggle('active', isTarget);
+          item.actions.classList.toggle('hidden', !isTarget);
+          item.module.classList.toggle('hidden', !isTarget);
+        });
+
+        document.title = ROUTES[key].title;
+
+        if (key === 'chain') {
+          ChainModule.onActivate();
+        } else {
+          ChainModule.onDeactivate();
+        }
+
+        if (updateHash && window.location.hash !== '#' + key) {
+          window.location.hash = '#' + key;
+        }
+      }
+
+      function getRouteFromHash() {
+        const raw = window.location.hash.replace(/^#/, '').toLowerCase();
+        return ROUTES[raw] ? raw : 'chain';
+      }
+
+      document.querySelectorAll('.nav-tab').forEach((link) => {
+        link.addEventListener('click', (e) => {
+          e.preventDefault();
+          switchRoute(link.getAttribute('data-route'), true);
+        });
+      });
+
+      document.getElementById('brandLogo').addEventListener('click', (e) => {
+        e.preventDefault();
+        switchRoute('chain', true);
+      });
+
+      window.addEventListener('hashchange', () => {
+        switchRoute(getRouteFromHash(), false);
+      });
+
+      Store.subscribe((bundle, workspaces) => {
+        ChainModule.syncFromStore(bundle);
+        NotesModule.syncFromStore(bundle);
+        ScheduleModule.syncFromStore(bundle);
+        WorkspacesModule.syncFromStore(bundle, workspaces);
+      });
+
+      window.onload = async function () {
+        ChainModule.init();
+        NotesModule.init();
+        ScheduleModule.init();
+        switchRoute(getRouteFromHash(), false);
+        try {
+          await Store.loadWorkspace(Store.getSlug());
+        } catch (err) {
+          document.getElementById('chainStatusLine').textContent =
+            'SQLite server unreachable. Launch via ./workspace-app open on Debian.';
+        }
+      };
+    })();
+  </script>
+</body>
+</html>
